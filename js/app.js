@@ -60,23 +60,28 @@
   }
 
   /* ── 날씨 ── */
-  let wxRaw = null, wxTried = false;
+  let wxRaw = null, wxJob = null, wxWhy = '';
+  // 이미 받는 중이면 같은 요청을 함께 기다리고, 실패했으면 다음 번에 다시 시도해요
+  const loadWx = () => wxJob ||= (async () => {
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=37.5326&longitude=126.9905&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=8';
+    for (let i = 0; i < 2 && !wxRaw; i++) {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+      try { const r = await fetch(u, { signal: c.signal }); if (r.ok) wxRaw = await r.json(); else wxWhy = '오류 ' + r.status; }
+      catch (e) { wxWhy = e.name === 'AbortError' ? '응답이 늦음' : '연결 막힘'; }
+      clearTimeout(t);
+    }
+    if (!wxRaw) wxJob = null;
+  })();
   async function weather(date, start, end) {
     if (plan.manual) return wx = { ...plan.manual, src: 'manual' };
-    if (!wxRaw && !wxTried) {
-      wxTried = true;
-      try {
-        const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5326&longitude=126.9905&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=8', { signal: AbortSignal.timeout(7000) });
-        if (r.ok) wxRaw = await r.json();
-      } catch {}
-    }
+    if (!wxRaw) await loadWx();
     wxDate = date;
     return wx = (wxRaw && E.sumWeather(wxRaw, date, start, end)) || E.guessWeather(date);
   }
   function weatherCard(o = {}) {
     const f = E.outfit(wx, { ...o, likes: S.profile?.likes });
     const say = wx.rain ? (wx.snow ? '눈 소식' : '비 소식') : wx.src === 'live' ? (wx.cloudy ? '구름 조금' : '맑음') : wx.src === 'manual' ? '직접 고른 날씨' : '이맘때 평균';
-    return `<section class="weather">${snail(f.wear)}<h3>${say}, 체감 ${wx.feels}도</h3><p>${wx.src === 'live' ? `비 올 확률 ${wx.pop}%, 바람 최대 ${wx.wind}m/s` : wx.src === 'guess' ? '실시간 예보를 못 받아왔어요. 코스 짜기에서 날씨를 직접 골라도 돼요.' : '고른 날씨에 맞췄어요.'}</p>
+    return `<section class="weather">${snail(f.wear)}<h3>${say}, 체감 ${wx.feels}도</h3><p>${wx.src === 'live' ? `비 올 확률 ${wx.pop}%, 바람 최대 ${wx.wind}m/s` : wx.src === 'guess' ? wxRaw ? '이 날짜는 아직 예보가 없어요. 코스 짜기에서 날씨를 직접 골라도 돼요.' : `실시간 예보를 못 받아왔어요 (${wxWhy}). 코스 짜기에서 날씨를 직접 골라도 돼요.` : '고른 날씨에 맞췄어요.'}</p>
       <dl><dt>위</dt><dd>${f.top}</dd><dt>아래</dt><dd>${f.bottom}</dd><dt>겉옷</dt><dd>${f.outer}</dd><dt>신발</dt><dd>${f.shoes}</dd><dt>색 조합</dt><dd>${f.color}</dd><dt>챙기기</dt><dd>${f.extra.join(', ')}</dd></dl></section>`;
   }
 
