@@ -3,5 +3,5 @@
 // (JavaScript 키는 웹페이지에 보이는 게 정상이고, 등록한 내 사이트 주소에서만 작동해요.
 //  "REST API 키"나 "어드민 키"는 절대 여기에 넣지 마세요.)
 window.CONFIG = {
-  KAKAO_JS_KEY: '',
+  KAKAO_JS_KEY: 'dc9975a95a197991dd256f3d57ef2133',
 };
