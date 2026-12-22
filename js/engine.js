@@ -1,6 +1,6 @@
 // 추천, 코스 짜기, 날씨 옷차림, 검색 문장 이해. 화면과 상관없는 계산만 있어요.
 (function (root) {
-  const { AREAS, PLACES, EATS, ZONES, FLEX, COURSES } = root;
+  const { AREAS, PLACES, EATS, ZONES, FLEX } = root;
   const byId = id => PLACES.find(p => p.id === id) || EATS.find(p => p.id === id);
   // 이 장소가 재개발이나 공사 구역 안인지
   const zoneOf = p => ZONES.find(z => z.id === p.zone) || ZONES.find(z => km(z, p) <= z.r);
@@ -53,6 +53,7 @@
     const seen = o.visits?.[p.id];
     if (seen) s -= seen.stars >= 4 ? 3 : 7;
     const bad = badWeather(o.weather);
+    if (p.kakao) s -= 1.5;
     if (o.move === 'in') s += p.indoor ? 4 : -8;
     if (o.move === 'walk') { s += p.indoor ? -2 : 4; if (!p.indoor && !w.length) why.unshift('걷고 싶다고 해서'); }
     if (bad) { s += p.indoor ? 3 : (o.weather.rain ? -9 : -5); if (p.indoor) why.push(`${bad} 실내로`); }
@@ -60,7 +61,9 @@
     return { s, why: why.slice(0, 2) };
   }
 
-  const recommend = (o, n = 6) => PLACES.filter(p => !(o.visits || {})[p.id] && !blocked(p) && (o.far || !AREAS.find(a => a.id === p.area).out))
+  // 비가 오거나 실내를 원하면 바깥 장소는 아예 빼요
+  const okOut = (p, o) => p.indoor || !(o.move === 'in' || (o.weather?.rain && o.move !== 'walk')) || o.must === p.id;
+  const recommend = (o, n = 6, list = PLACES) => list.filter(p => !(o.visits || {})[p.id] && !blocked(p))
     .map(p => ({ p, ...score(p, o) })).sort((a, b) => b.s - a.s).slice(0, n);
 
   const activeEvents = (events, date) => (events || []).filter(e => (!e.start || e.start <= date) && e.end >= date);
@@ -70,7 +73,7 @@
   /* 먹을 곳 후보: 가까운 순서에 취향을 조금 섞어요 */
   function eatsNear(use, pos, o, at) {
     const day = o.date ? parseDate(o.date).getDay() : -1;
-    return EATS.filter(e => e.use === use && !blocked(e) && km(e, pos) <= 1.3 && !(e.closed || []).includes(day) && (at == null || !e.open || (at >= e.open[0] * 60 && at + 40 <= e.open[1] * 60)))
+    return [...EATS, ...(o.eats || [])].filter((e, i, l) => l.findIndex(x => x.id === e.id) === i).filter(e => e.use === use && !blocked(e) && km(e, pos) <= 1.3 && !(e.closed || []).includes(day) && (at == null || !e.open || (at >= e.open[0] * 60 && at + 40 <= e.open[1] * 60)))
       .map(e => { const v = o.visits?.[e.id]; return { e, d: km(e, pos) + (v ? (v.stars >= 4 ? .1 : 1) : 0) }; }).sort((a, b) => a.d - b.d).map(x => x.e);
   }
   // 코스 안의 가게를 바꿔요. 앞뒤 일정 시간은 그대로 두고 그 칸만 맞춰요. 시간이 안 되면 null.
@@ -87,6 +90,18 @@
 
   const REACH = { near: 1.6, mid: 4, far: 99 }, PULL = { near: 5, mid: 2.5, far: 4 };
   /* o: {range:'near'|'mid'|'far', dest, date,start,end,move,wants,weather,profile,visits,events,near,area,seed} (start/end 는 분) */
+  // 어느 동네로 갈지 먼저 정해요. avoidAreas 는 방금 다녀온 동네라 뒤로 미뤄요.
+  function pickAreas(o) {
+    const rand = rng((o.seed || 7) * 7 + 3), roam = o.range === 'far', long = o.end - o.start >= 240, bad = new Set(o.avoidAreas || []);
+    const pool = PLACES.filter(p => !blocked(p) && okOut(p, o) && !(p.closed || []).includes(parseDate(o.date).getDay()) && p.open[0] * 60 < o.end - 30 && p.open[1] * 60 > o.start + 30).map(p => ({ p, s: score(p, o).s }));
+    const best = (list, pen) => list.map(a => {
+      const top = pool.filter(c => km(c.p, a) <= 1.8).sort((x, y) => y.s - x.s).slice(0, 3);
+      return { a, v: top.reduce((s, c) => s + c.s, 0) / 3 - pen(a) + rand() * 5 - (bad.has(a.id) ? 5 : 0) };
+    }).sort((x, y) => y.v - x.v)[0]?.a;
+    const area = AREAS.find(a => a.id === o.area) || best(AREAS, a => (o.near ? km(a, o.near) * { near: 3, mid: 2.2, far: .15 }[o.range || 'mid'] : 0));
+    const dest = roam && long ? AREAS.find(a => a.id === o.dest && km(a, area) > 1) || best(AREAS.filter(a => km(a, area) >= 3), () => 0) : null;
+    return { area, dest };
+  }
   function buildCourse(o) {
     const rand = rng(o.seed || 7), minor = isMinor(o.profile), day = parseDate(o.date).getDay();
     const likes = new Set([...(o.wants || []), ...(o.profile?.likes || [])]);
@@ -96,24 +111,16 @@
       id: 'e:' + e.id, name: e.title, area: areaOf(e).id, cat: 'popup', lat: e.lat, lng: e.lng, tags: e.tags || [], event: e,
       indoor: e.indoor === false ? 0 : 1, mins: e.mins || 60, open: e.open || [11, 20], closed: e.closed, desc: e.note || e.place, venue: e.venue,
     }));
-    const pool = [...PLACES.filter(p => !blocked(p) && (!p.ticket || wants.has('공연'))), ...evs].map(p => {
+    const avoid = new Set(o.avoid || []);
+    const pool = [...PLACES, ...(o.extra || [])].filter(p => !blocked(p) && (!p.ticket || wants.has('공연'))).concat(evs).filter(p => okOut(p, o)).map(p => {
       const r = score(p, o);
       if (p.event) { if (p.tags.some(t => likes.has(t))) r.s += 2; else r.s -= 2; if (parseDate(p.event.end) - parseDate(o.date) < 30 * 864e5) r.why.unshift(`${Number(p.event.end.slice(5, 7))}월 ${Number(p.event.end.slice(8))}일까지만 해서`); r.why.length = Math.min(2, r.why.length); }
-      return { p, s: r.s + rand() * 2.5, why: r.why };
+      return { p, s: r.s + rand() * 4 - (avoid.has(p.id) ? 9 : 0) + (o.must === p.id ? 40 : 0), why: r.why };
     }).filter(c => !(c.p.closed || []).includes(day));
     const fits = (p, t, m) => (!p.whole || t + p.mins <= o.end) && t >= p.open[0] * 60 && t + Math.min(m, 30) <= p.open[1] * 60;
 
-    let area = AREAS.find(a => a.id === o.area);
-    const range = o.range || 'mid', roam = range === 'far', long = o.end - o.start >= 240;
-    const best3 = (list, pen) => list.map(a => {
-      const top = pool.filter(c => c.p.area === a.id && c.p.open[0] * 60 < o.end && c.p.open[1] * 60 > o.start).sort((x, y) => y.s - x.s).slice(0, 3);
-      return { a, v: top.reduce((s, c) => s + c.s, 0) - pen(a) + rand() * 3 };
-    }).sort((x, y) => y.v - x.v)[0]?.a;
-    const fromHome = a => (o.near ? km(a, o.near) * (roam ? .3 : 2.5) : 0);
-    if (!area) area = best3(AREAS.filter(a => o.near || !a.out || (roam && !long)), fromHome);
-    // 멀리 가는 날: 중간에 다른 동네로 한 번 크게 이동해요
-    const dest = roam && long ? AREAS.find(a => a.id === o.dest && a.id !== area.id) || best3(AREAS.filter(a => km(a, area) >= 3), () => 0) : null;
-    const hopAt = o.start + (o.end - o.start) * .42;
+    const { area, dest } = o.areaObj ? { area: o.areaObj, dest: o.destObj } : pickAreas(o);
+    const range = o.range || 'mid', roam = range === 'far', hopAt = o.start + (o.end - o.start) * .42;
     let base = area, hopped = !dest;
 
     const stops = [], used = new Set(), did = {};
@@ -124,16 +131,16 @@
       if (at < p.open[0] * 60) at = p.open[0] * 60;
       const m = Math.min(mins, o.end - at, p.open[1] * 60 - at);
       if (m < 20) return false;
-      stops.push({ id: p.id, name: p.name, cat: p.cat, lat: p.lat, lng: p.lng, area: p.area, desc: p.desc, tags: p.tags, indoor: p.indoor, event: p.event, flex, q: p.q, eat: p.eat, kind: p.kind, at, end: at + m, dur: mins, move, by: go.by, why });
+      stops.push({ id: p.id, name: p.name, cat: p.cat, lat: p.lat, lng: p.lng, area: p.area, desc: p.desc, tags: p.tags, indoor: p.indoor, event: p.event, url: p.url, kakao: p.kakao, flex, q: p.q, eat: p.eat, kind: p.kind, at, end: at + m, dur: mins, move, by: go.by, why });
       t = at + m; cur = p; if (p.id) used.add(p.id); if (p.venue) used.add(p.venue);
       return true;
     };
     const flex = (k, why) => {
-      if (did[k]) return false;
+      if (did[k] || (['daiso', 'keyring', 'book'].includes(k) && avoid.has('f:' + k) && !FLEX[k].tags.some(t => wants.has(t)))) return false;
       const f = FLEX[k], a = areaOf(cur);
       did[k] = 1;
       const use = { meal: 'meal', cafe: 'cafe', book: 'cafe', bar: 'bar' }[k];
-      const e = use && eatsNear(use, cur, o, t + 5).filter(x => !used.has(x.id)).slice(0, 4).sort(() => rand() - .5)[0];
+      const e = use && eatsNear(use, cur, o, t + 5).filter(x => !used.has(x.id)).map((x, n) => ({ x, v: (avoid.has(x.id) ? 50 : 0) + Math.min(n, 12) * .5 + rand() * 6 })).sort((a, b) => a.v - b.v)[0]?.x;
       if (e && push({ ...e, open: e.open || f.open, eat: true }, f.mins, [why], k)) return true;
       return push({ ...f, id: null, lat: cur.lat, lng: cur.lng, area: a.id, name: f.name, q: `${a.name} ${f.q}`, indoor: 1 }, f.mins, [why], k);
     };
@@ -169,25 +176,7 @@
       break;
     }
     const last = stops.length ? areaOf(stops[stops.length - 1]) : area;
-    return { title: dest && last.id === dest.id ? `${area.name}에서 ${dest.name}까지` : `${area.name}에서 혼자 놀기`, area: area.id, date: o.date, start: o.start, end: stops.length ? stops[stops.length - 1].end : o.start, stops };
-  }
-
-  function presetCourse(c, date, visits) {
-    const used = new Set();
-    let t = c.start * 60, cur = null;
-    const stops = c.stops.map((id, i) => {
-      let p;
-      if (id.startsWith('f:')) {
-        const f = FLEX[id.slice(2)], base = cur || byId(c.stops.find(s => !s.startsWith('f:')));
-        const use = { meal: 'meal', cafe: 'cafe', book: 'cafe', bar: 'bar' }[id.slice(2)], e = use && eatsNear(use, base, { date, visits }, t).find(x => !used.has(x.id));
-        if (e) used.add(e.id);
-        p = e ? { ...e, flex: id.slice(2), mins: f.mins, eat: true } : { ...f, id: null, flex: id.slice(2), lat: base.lat, lng: base.lng, area: base.area, q: `${areaOf(base).name} ${f.q}`, indoor: 1 };
-      } else p = byId(id);
-      const go = !i ? { mins: 0, by: 'walk' } : p.flex && !p.eat ? { mins: 5, by: 'walk' } : trip(cur, p), move = go.mins, at = t + move;
-      t = at + p.mins; cur = p;
-      return { ...p, at, end: t, dur: p.mins, move, by: go.by, why: [] };
-    });
-    return { title: c.title, date, start: c.start * 60, end: t, stops };
+    return { title: dest && km(last, dest) < 1.8 ? `${area.name}에서 ${dest.name}까지` : `${area.name}에서 혼자 놀기`, area: area.id, date: o.date, start: o.start, end: stops.length ? stops[stops.length - 1].end : o.start, stops };
   }
 
   /* ── 날씨와 옷차림 ── */
@@ -239,7 +228,7 @@
     const at = AREAS.map(a => ({ id: a.id, i: Math.min(...a.words.map(w => q.indexOf(w)).filter(i => i >= 0)) })).filter(x => x.i < 1e9).sort((a, b) => a.i - b.i);
     r.area = at[0]?.id || null; r.dest = at[1]?.id || null;
     r.range = r.dest || /멀리|원정|서울\s*(전체|어디)/.test(q) ? 'far' : /근처만|가까운|동네에서만|멀리\s*(안|말)/.test(q) ? 'near' : null;
-    if (!r.dest && r.area && /까지/.test(q) && AREAS.find(a => a.id === r.area).out && !/시\s*(반)?\s*까지/.test(q)) { r.dest = r.area; r.area = null; r.range = 'far'; }
+    if (!r.dest && r.area && /까지/.test(q) && !/시\s*(반)?\s*까지/.test(q)) { r.dest = r.area; r.area = null; r.range = 'far'; }
     r.home = /(우리|울|내)\s*(집|동네)|집\s*(근처|앞|주변)/.test(q);
     if (/실내|안\s*걷|비\s*오|비오/.test(q)) r.move = 'in';
     else if (/걷고|걷기|걸으|산책|야외/.test(q)) r.move = 'walk';
@@ -262,15 +251,15 @@
     r.course = r.start != null || /코스|일정|짜\s*줘|짜줘|놀\s*(곳|거|데)|뭐\s*하|심심|아이디어/.test(q);
     return r;
   }
-  function find(text, r = parse(text)) {
+  function find(text, r = parse(text), near = null) {
     const words = text.toLowerCase().split(/\s+/).filter(w => w.length > 1);
     return [...PLACES, ...EATS].filter(p => !blocked(p) || p.name.replace(/\s/g, '').includes(text.replace(/\s/g, ''))).map(p => {
       let s = p.tags.filter(t => r.wants.includes(t)).length * 3;
       if (p.name.toLowerCase().replace(/\s/g, '').includes(text.toLowerCase().replace(/\s/g, ''))) s += 20;
       s += words.filter(w => p.name.toLowerCase().includes(w)).length * 4;
-      if (AREAS.find(a => a.id === p.area).out && !r.area && s < 20) s = 0;
+      if (near && !r.area && s < 20) s = km(p, near) > 6 ? 0 : s - km(p, near) * .5;
       s += words.filter(w => p.kind?.includes(w)).length * 6;
-      if (r.wants.length && r.area && p.area !== r.area) s = 0;
+      if (r.wants.length && r.area && km(p, AREAS.find(a => a.id === r.area)) > 2) s = 0;
       if (!r.wants.length && r.area && p.area === r.area) s += 3;
       if (r.move === 'in' && !p.indoor) s = 0;
       if (r.wants[0] === '카페' && p.cat === 'cafe') s += 3;
@@ -278,5 +267,5 @@
     }).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 12).map(x => x.p);
   }
 
-  root.Engine = { byId, km, walkMins, trip, zoneOf, blocked, eatsNear, swap, areaOf, parseDate, ymd, clock, isMinor, taste, score, recommend, activeEvents, buildCourse, presetCourse, guessWeather, sumWeather, outfit, badWeather, parse, find };
+  root.Engine = { byId, km, walkMins, trip, zoneOf, blocked, eatsNear, swap, areaOf, pickAreas, parseDate, ymd, clock, isMinor, taste, score, recommend, activeEvents, buildCourse, guessWeather, sumWeather, outfit, badWeather, parse, find };
 })(globalThis);

@@ -29,7 +29,7 @@ header{grid-area:head;padding:14px 18px 10px}
 .chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;background:var(--paper);border:2px solid var(--ink);font-size:15px}
 .chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff}
-#zoom{position:absolute;z-index:5;right:12px;bottom:18px;display:grid;gap:6px;justify-items:end}#zoom button{min-width:44px;height:44px;border-radius:14px;background:var(--paper);border:2px solid var(--ink);font-size:20px}#zoom #mapMode{font-size:14px;padding:0 10px}
+#zoom{position:absolute;z-index:5;right:12px;bottom:18px;display:grid;gap:6px;justify-items:end}#zoom button{min-width:44px;height:44px;border-radius:14px;background:var(--paper);border:2px solid var(--ink);font-size:20px}#locate{display:grid;place-items:center}#locate svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}#locate .in{fill:currentColor}#zoom #mapMode{font-size:14px;padding:0 10px}
 #noIdea{position:absolute;z-index:5;left:14px;bottom:18px;background:var(--main);color:#fff;border:2px solid var(--ink);border-radius:99px;height:58px;padding:0 22px 0 12px;font-size:19px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 0 var(--ink)}
 #noIdea:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}#noIdea span{width:44px}
 
@@ -83,6 +83,6 @@ label.f,.f>b{font-family:var(--title);font-size:17px;font-weight:400;display:blo
   #app.flat{grid-template-rows:auto 0 minmax(0,1fr) auto}#app.flat #mapWrap{visibility:hidden}
   header{display:flex;gap:10px;align-items:center;padding:8px 12px}.logo{margin:0;gap:4px;flex:none}.logo span{width:36px}.logo h1{font-size:21px}#searchForm{flex:1}
   #tabs{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}#tabs a{border-radius:14px;padding:13px 0}
-  #noIdea{height:50px;font-size:17px;bottom:14px}#zoom{bottom:12px}#cats{top:6px}#panel{padding-top:16px}
+  #noIdea{height:50px;font-size:17px;bottom:14px}#zoom{bottom:12px}#zoom [data-z]{display:none}#cats{top:6px}#panel{padding-top:16px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

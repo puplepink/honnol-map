@@ -10,8 +10,8 @@ const GENRE = [[/전시|미술/, ['전시', '사진'], '전시'], [/콘서트|�
 export function toEvent(r) {
   let lat = +r.LAT, lng = +r.LOT; if (lat > 90) [lat, lng] = [lng, lat]; // 두 값이 뒤바뀌어 오는 경우가 있어요
   const g = GENRE.find(x => x[0].test(r.CODENAME || '')), end = String(r.END_DATE || '').slice(0, 10), link = [r.HMPG_ADDR, r.ORG_LINK].find(u => /^https:\/\//.test(u || ''));
-  if (r.GUNAME !== '용산구' || !r.TITLE || !/^\d{4}-\d\d-\d\d$/.test(end)) return null;
-  return { id: 'seoul' + [...(r.TITLE + end)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7).toString(36), title: strip(r.TITLE), place: strip(r.PLACE) || '용산구', start: String(r.STRTDATE || '').slice(0, 10) || undefined, end, ...(lat > 37 && lat < 38 && lng > 126 && lng < 128 ? { lat, lng } : {}), tags: g ? g[1] : ['팝업'], note: [strip(r.CODENAME), r.IS_FREE === '무료' ? '무료' : strip(r.USE_FEE)].filter(Boolean).join(', ').slice(0, 90), source: link };
+  if (!r.TITLE || !/^\d{4}-\d\d-\d\d$/.test(end)) return null;
+  return { id: 'seoul' + [...(r.TITLE + end)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7).toString(36), title: strip(r.TITLE), place: strip(r.PLACE) || strip(r.GUNAME) || '서울', start: String(r.STRTDATE || '').slice(0, 10) || undefined, end, ...(lat > 37 && lat < 38 && lng > 126 && lng < 128 ? { lat, lng } : {}), tags: g ? g[1] : ['팝업'], note: [strip(r.CODENAME), r.IS_FREE === '무료' ? '무료' : strip(r.USE_FEE)].filter(Boolean).join(', ').slice(0, 90), source: link };
 }
 async function seoul(key) {
   const out = [];
@@ -21,7 +21,7 @@ async function seoul(key) {
     out.push(...j.row); if (i + 999 >= j.list_total_count) break;
   }
   const t = seoulDate(), seen = new Set();
-  return out.map(toEvent).filter(e => e && e.end >= t && (!e.start || e.start <= seoulDate(14)) && !seen.has(e.id) && seen.add(e.id));
+  return out.map(toEvent).filter(e => e && e.lat && e.end >= t && (!e.start || e.start <= seoulDate(14)) && !seen.has(e.id) && seen.add(e.id));
 }
 
 // 입소문 지수: 최근 30일 블로그 후기 수로 1~5점. 광고 표시가 있는 글은 세지 않아요.
@@ -37,7 +37,7 @@ export function buzzScore(items, today) {
 async function naver(id, key) {
   const places = {};
   for (const p of globalThis.PLACES) {
-    const q = '용산 ' + p.name.replace(/\(.*\)/, '').trim();
+    const q = globalThis.AREAS.find(a => a.id === p.area).gu + ' ' + p.name.replace(/\(.*\)/, '').trim();
     const r = await fetch('https://naverapihub.apigw.ntruss.com/search/v1/blog?display=100&sort=date&query=' + encodeURIComponent(q), { headers: { 'X-NCP-APIGW-API-KEY-ID': id, 'X-NCP-APIGW-API-KEY': key }, signal: AbortSignal.timeout(15000) });
     if (!r.ok) throw new Error('네이버 API 오류 ' + r.status);
     places[p.id] = buzzScore((await r.json()).items || [], seoulDate()); await new Promise(z => setTimeout(z, 120));

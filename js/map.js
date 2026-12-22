@@ -35,17 +35,19 @@
       <g font-family="Jua,sans-serif" text-anchor="middle" fill="#4b2430">${st.map(s => `<text class="st" x="${X(s[2])}" y="${Y(s[1]) + 105}" font-size="70" stroke="#fff" stroke-width="16" paint-order="stroke">${s[0]}역</text>`).join('')}
       <text x="${X(127.0035)}" y="${Y(37.5135)}" font-size="150" fill="#2b7ba3" transform="rotate(-32 ${X(127.0035)} ${Y(37.5135)})">한강</text>
       <text x="${X(126.9826)}" y="${Y(37.5320)}" font-size="80" fill="#3b7d44">용산공원 일대</text>
+      ${AREAS.filter(a => a.gu !== '용산구').map(a => `<text class="st" x="${X(a.lng)}" y="${Y(a.lat)}" font-size="80" fill="#8a5a3b" stroke="#fff" stroke-width="16" paint-order="stroke">${a.name}</text>`).join('')}
       ${ZONES.map(z => `<text class="st" x="${X(z.lng)}" y="${Y(z.lat) + 20}" font-size="58" stroke="#fff" stroke-width="16" paint-order="stroke">${z.short}</text>`).join('')}
       ${Object.entries(GEO.gu).filter(([n]) => n !== '용산구').map(([n, p]) => { const a = p.map(q => q[0]), b = p.map(q => q[1]); return [n, (Math.min(...a) + Math.max(...a)) / 2, (Math.min(...b) + Math.max(...b)) / 2]; }).map(([n, a, b]) => `<text x="${X(a)}" y="${Y(b)}" font-size="190" fill="#a8704a">${n}</text>`).join('')}</g>`;
   }
   const pinHTML = (p, on) => `<button aria-label="${esc(p.name)}" data-pin="${esc(p.id)}"><svg viewBox="0 0 32 40"><path d="M16 39C12 32 2 26 2 15a14 14 0 0 1 28 0c0 11-10 17-14 24Z" fill="${p.color}" stroke="#4b2430" stroke-width="2.4"/>${p.num ? '' : p.visited ? '<path d="m10 15 4.500 4.500L23 11" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>' : '<circle cx="16" cy="15" r="5" fill="#fff"/>'}</svg></button>${p.num ? `<b>${p.num}</b>` : ''}<span>${esc(p.name)}</span>`;
 
-  function drawnMap(el, onPick) {
+  function drawnMap(el, onPick, onMove) {
     el.classList.remove('real');
     el.innerHTML = `<svg aria-hidden="true">${art()}<path class="route" fill="none" stroke="#e8354a" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="pins"></div>`;
     const svg = el.querySelector('svg'), box = el.querySelector('.pins'), route = svg.querySelector('.route');
-    let v = { x: 100, y: 0, s: .12 }, pins = [], line = [], active = null, W = 1, H = 1;
+    let v = { x: 100, y: 0, s: .12 }, pins = [], line = [], active = null, W = el.clientWidth || 1, H = el.clientHeight || 1;
     const lim = () => { v.s = Math.min(1.1, Math.max(Math.min(W / 36000, H / 28000), v.s)); v.x = Math.max(-16000, Math.min(15000, v.x)); v.y = Math.max(-15000, Math.min(9000, v.y)); };
+    let mvT, mvKey = ''; const moved_ = () => { const k = [v.x, v.y, v.s, W, H].join(); if (k === mvKey) return; mvKey = k; clearTimeout(mvT); mvT = setTimeout(() => onMove?.(), 350); };
     function draw() {
       lim();
       svg.setAttribute('viewBox', `${v.x - W / 2 / v.s} ${v.y - H / 2 / v.s} ${W / v.s} ${H / v.s}`);
@@ -53,6 +55,7 @@
       route.setAttribute('stroke-width', 5 / v.s); route.setAttribute('stroke-dasharray', `${1 / v.s} ${10 / v.s}`);
       svg.querySelectorAll('.st').forEach(t => { t.style.display = v.s > .13 ? '' : 'none'; });
       el.classList.toggle('far', v.s < .1);
+      moved_();
       const boxes = [];
       for (const p of [...pins].sort((a, b) => (b.id === active) - (a.id === active))) {
         const x = (X(p.lng) - v.x) * v.s + W / 2, y = (Y(p.lat) - v.y) * v.s + H / 2, w = p.name.length * 7 + 6;
@@ -85,7 +88,9 @@
         const xs = list.map(p => X(p.lng)), ys = list.map(p => Y(p.lat)), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys);
         v = { x: (a + b) / 2, y: (c + d) / 2, s: Math.min(.3, (W - 70) / (b - a + 1), Math.max(60, H - 150) / (d - c + 1)) }; v.y -= 10 / v.s; active = null; draw();
       },
-      zoom: f => zoom(f), destroy() { ro.disconnect(); el.onpointerdown = el.onpointermove = el.onpointerup = el.onpointercancel = el.onpointerleave = el.onwheel = el.onclick = null; el.innerHTML = ''; },
+      zoom: f => zoom(f), at: () => ({ ...v }), to(a) { want = null; v = { ...a }; draw(); },
+      bounds: () => (W < 50 || H < 50 ? null : { w: 126.98 + (v.x - W / 2 / v.s) / 79300, e: 126.98 + (v.x + W / 2 / v.s) / 79300, n: 37.53 - (v.y - H / 2 / v.s) / 1e5, s: 37.53 - (v.y + H / 2 / v.s) / 1e5 }),
+      destroy() { clearTimeout(mvT); ro.disconnect(); el.onpointerdown = el.onpointermove = el.onpointerup = el.onpointercancel = el.onpointerleave = el.onwheel = el.onclick = null; el.innerHTML = ''; },
     };
     const ro = new ResizeObserver(() => { const small = W < 50 || H < 50; W = el.clientWidth || 1; H = el.clientHeight || 1; if (small && want) api.fit(want); else draw(); });
     ro.observe(el);
@@ -102,25 +107,28 @@
     setTimeout(() => no(new Error('timeout')), 9000);
     document.head.append(s);
   });
-  function kakaoMap(el, onPick) {
+  function kakaoMap(el, onPick, onMove) {
     const M = root.kakao.maps, LL = p => new M.LatLng(p.lat, p.lng);
     el.innerHTML = ''; el.classList.add('real');
     const map = new M.Map(el, { center: new M.LatLng(37.5326, 126.981), level: 6 });
     ZONES.forEach(z => new M.Circle({ map, center: LL(z), radius: z.r * 1000, strokeWeight: 2, strokeColor: '#4b2430', strokeStyle: 'dash', fillColor: '#ffd84d', fillOpacity: .35 }));
     let overs = [], line, want = null;
-    el.onclick = e => { const b = e.target.closest('[data-pin]'); if (b) onPick(b.dataset.pin); };
+    // 핀 위에서 끌면 지도가 움직이고, 콕 누를 때만 열려요
+    let down = [0, 0]; el.onpointerdown = e => { down = [e.clientX, e.clientY]; };
+    el.onclick = e => { const b = e.target.closest('[data-pin]'); if (b && (!e.clientX || Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 9)) onPick(b.dataset.pin); };
     const api = {
       set(list, path) {
         overs.forEach(o => o.ov.setMap(null)); line?.setMap(null);
-        overs = list.map(p => { const d = document.createElement('div'); d.className = 'pin' + (p.small ? ' small' : ''); d.style.position = 'relative'; d.innerHTML = pinHTML(p); const ov = new M.CustomOverlay({ position: LL(p), content: d, xAnchor: 0, yAnchor: 0, clickable: true }); ov.setMap(map); return { p, d, ov }; });
+        overs = list.map(p => { const d = document.createElement('div'); d.className = 'pin' + (p.small ? ' small' : ''); d.style.position = 'relative'; d.innerHTML = pinHTML(p); const ov = new M.CustomOverlay({ position: LL(p), content: d, xAnchor: 0, yAnchor: 0, clickable: false }); ov.setMap(map); return { p, d, ov }; });
         if (path?.length > 1) { line = new M.Polyline({ path: path.map(LL), strokeWeight: 5, strokeColor: '#e8354a', strokeStyle: 'shortdot' }); line.setMap(map); }
         tidy();
       },
       focus(id) { for (const o of overs) { const on = o.p.id === id; o.d.classList.toggle('on', on); o.ov.setZIndex(on ? 5 : 1); if (on) { if (map.getLevel() > 4) map.setLevel(4); map.panTo(LL(o.p)); } } tidy(); },
       fit(list) { want = list; if (!list.length || el.clientHeight < 50) return; const b = new M.LatLngBounds(); list.forEach(p => b.extend(LL(p))); el.clientHeight < 420 ? map.setBounds(b, 70, 20, 40, 20) : map.setBounds(b, 90, 50, 80, 50); },
       zoom: f => map.setLevel(map.getLevel() + (f > 1 ? -1 : 1)),
-      destroy() { ro.disconnect(); el.onclick = null; el.innerHTML = ''; },
-      center: () => { const c = map.getCenter(); return { lat: c.getLat(), lng: c.getLng() }; },
+      destroy() { clearTimeout(mvT); onMove = null; ro.disconnect(); el.onclick = el.onpointerdown = null; el.innerHTML = ''; },
+      at: () => ({ c: map.getCenter(), l: map.getLevel() }), to(a) { want = null; map.setLevel(a.l); map.setCenter(a.c); },
+      bounds() { if (el.clientHeight < 50) return null; const b = map.getBounds(), a = b.getSouthWest(), c = b.getNorthEast(); return { s: a.getLat(), w: a.getLng(), n: c.getLat(), e: c.getLng() }; },
     };
     // 이름표가 겹치면 중요한 것만 남겨요
     let tidyJob; const tidy = () => { cancelAnimationFrame(tidyJob); tidyJob = requestAnimationFrame(() => {
@@ -130,23 +138,37 @@
       for (const { r } of all) if (!r.width) return;
       for (const { o, r } of all) { const hit = boxes.some(c => r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top); o.d.classList.toggle('nolabel', hit); if (!hit) boxes.push(r); }
     }); };
-    M.event.addListener(map, 'idle', tidy);
+    let mvT; M.event.addListener(map, 'idle', () => { tidy(); clearTimeout(mvT); mvT = setTimeout(() => el.isConnected && onMove?.(), 350); });
     let was = el.clientHeight; const ro = new ResizeObserver(() => { map.relayout(); if (was < 50 && want) api.fit(want); was = el.clientHeight; }); ro.observe(el);
     return api;
   }
-  // 카카오맵 가게 검색. {code:'CE7'} 또는 {q:'이태원 카페'}
-  function kakaoSearch({ code, q }, center, radius = 1200, onPart) {
+  // 카카오맵 가게 검색. {code:'CE7'} 또는 {q:'이태원 카페'}. where 는 {lat,lng,radius} 나 {s,w,n,e}
+  function kakaoSearch({ code, q }, where, max = 1) {
     const M = root.kakao.maps, ps = new M.services.Places();
     return new Promise((ok, no) => {
-      const all = [], row = d => ({ id: 'k:' + d.id, name: d.place_name, lat: +d.y, lng: +d.x, addr: d.road_address_name || d.address_name, sub: d.category_name.split(' > ').pop(), url: d.place_url.replace(/^http:/, 'https:'), kakao: true, small: 1 }); let pages = 0;
+      const all = [], row = d => ({ id: 'k:' + d.id, name: d.place_name, lat: +d.y, lng: +d.x, addr: d.road_address_name || d.address_name, path: d.category_name, sub: d.category_name.split(' > ').pop(), url: d.place_url.replace(/^http:/, 'https:'), kakao: true, small: 1 }); let pages = 0;
       const cb = (data, st, pg) => {
-        if (st === M.services.Status.OK) { all.push(...data); if (++pages < 3 && pg?.hasNextPage) { onPart?.(all.map(row)); return pg.nextPage(); } }
+        if (st === M.services.Status.OK) { all.push(...data); if (++pages < max && pg?.hasNextPage) return pg.nextPage(); }
         else if (st !== M.services.Status.ZERO_RESULT && !all.length) return no(new Error('search'));
         ok(all.map(row));
       };
-      const o = center ? { location: new M.LatLng(center.lat, center.lng), radius, sort: M.services.SortBy.ACCURACY } : {};
+      const o = !where ? {} : where.n ? { bounds: new M.LatLngBounds(new M.LatLng(where.s, where.w), new M.LatLng(where.n, where.e)) } : { location: new M.LatLng(where.lat, where.lng), radius: where.radius || 1200, sort: M.services.SortBy.ACCURACY };
       code ? ps.categorySearch(code, cb, o) : ps.keywordSearch(q, cb, o);
     });
+  }
+
+  // 화면을 네 칸으로 나눠 찾아서 가게가 한쪽에 몰리지 않게 해요
+  const memo = new Map();
+  async function browse(what, b) {
+    const key = JSON.stringify(what) + [b.s, b.w, b.n, b.e].map(x => x.toFixed(3));
+    if (memo.has(key)) return memo.get(key);
+    const y = (b.s + b.n) / 2, x = (b.w + b.e) / 2, wide = what.length === 1;
+    const boxes = wide ? [{ ...b, n: y, e: x }, { ...b, n: y, w: x }, { ...b, s: y, e: x }, { ...b, s: y, w: x }] : [b];
+    const res = await Promise.allSettled(what.flatMap(w => boxes.map(z => kakaoSearch(w, z).then(l => l.map(p => ({ ...p, from: w.as }))))));
+    if (res.every(z => z.status === 'rejected')) throw new Error('search');
+    const list = [...new Map(res.flatMap(z => z.value || []).map(p => [p.id, p])).values()];
+    if (res.every(z => z.status === 'fulfilled')) { memo.set(key, list); if (memo.size > 60) memo.delete(memo.keys().next().value); }
+    return list;
   }
 
   // 집을 등에 지고 다니는 달팽이 "혼달이"
@@ -162,5 +184,5 @@
     ${w.cap ? '<path d="M80 37c0-20 30-20 30 0h9" fill="#ffd84d" stroke="#4b2430" stroke-width="3" stroke-linejoin="round"/>' : ''}
     ${w.umbrella ? '<path d="M114 72V8" stroke="#4b2430" stroke-width="3"/><path d="M70 14C78-6 112-8 119 14Z" fill="#ffd84d" stroke="#4b2430" stroke-width="3" stroke-linejoin="round"/>' : ''}</svg>`;
   }
-  root.HMap = { esc, snail, drawnMap, kakaoMap, loadKakao, kakaoSearch };
+  root.HMap = { esc, snail, drawnMap, kakaoMap, loadKakao, kakaoSearch, browse };
 })(globalThis);

@@ -1,16 +1,493 @@
 {
-  "checked": "2026-12-22",
-  "events": [
-    {"id":"hana","title":"향기로운 꽃은 늠름하게 핀다 팝업","place":"아이파크몰 3층 도파민 스테이션","venue":"dopa","start":"2026-12-02","end":"2026-12-27","lat":37.5304,"lng":126.9641,"tags":["팝업","오타쿠","키링"],"note":"사전예약 없이 현장 대기로 운영한대요.","source":"https://popga.co.kr/content/magazine/651"},
-    {"id":"sanrio","title":"산리오캐릭터즈 물음표 상점","place":"아이파크몰 6층 리빙파크","venue":"ipark","end":"2026-12-27","lat":37.5298,"lng":126.9645,"tags":["팝업","키링","쇼핑","사진"],"note":"크리스마스 기프트숍이에요. 주말엔 줄이 길 수 있어요.","source":"https://popga.co.kr/content/magazine/619"},
-    {"id":"52toys","title":"52TOYS 팝업","place":"아이파크몰 6층 리빙파크","venue":"ipark","end":"2026-12-31","lat":37.5298,"lng":126.9645,"tags":["팝업","오타쿠","키링"],"note":"피규어와 랜덤 토이 구경.","mins":40,"source":"https://popply.co.kr/popup/6273"},
-    {"id":"slam","title":"슬램덩크 디 오리진","place":"아이파크몰 6층 팝콘D스퀘어 대원뮤지엄","venue":"ipark","start":"2026-12-11","end":"2027-01-10","lat":37.5301,"lng":126.9643,"tags":["전시","오타쿠"],"note":"입장료와 예약은 가기 전에 확인해요.","mins":80,"source":"https://www.ftimes.kr/news/articleView.html?idxno=41350"},
-    {"id":"marie","title":"마리 앙투아네트 스타일","place":"국립중앙박물관 특별전시실2","venue":"nmk","start":"2026-12-18","end":"2027-03-31","lat":37.5239,"lng":126.9803,"tags":["전시","사진","뷰티"],"note":"옷과 장신구 좋아하면 추천. 예매는 가기 전에 확인해요.","open":[10,17],"mins":90,"source":"https://news.jkn.co.kr/post/1173405"},
-    {"id":"modern","title":"모던 아트의 탄생","place":"국립중앙박물관 특별전시실1","venue":"nmk","start":"2026-11-27","end":"2027-04-18","lat":37.5239,"lng":126.9803,"tags":["전시"],"note":"쿤스트하우스 취리히 소장품 85점.","open":[10,17],"mins":90,"source":"https://www.vegannews.co.kr/news/article.html?no=409322"},
-    {"id":"dunhuang","title":"천년의 봉인을 열다","place":"국립중앙박물관","venue":"nmk","start":"2026-10-23","end":"2027-01-24","lat":37.5239,"lng":126.9803,"tags":["전시","책"],"note":"돈황에서 나온 불교 사경 전시.","open":[10,17],"mins":60,"source":"https://www.museum.go.kr/MUSEUM/main/index.do"}
-  ],
-  "buzz": [
-    {"title":"다이소 뷰티 품절템 찾기","text":"PDRN 토너, 정샘물 라인처럼 입고되자마자 빠진다는 제품들이 자주 언급돼요. 블로그와 커뮤니티 글 기준이라 공식 순위는 아니에요.","tags":["뷰티","쇼핑"],"search":"다이소 화장품 추천템","source":"https://www.hankyung.com/article/2026120511707","sourceName":"한국경제"},
-    {"title":"용산 덕질 투어","text":"아이파크몰과 용산역 주변 개인 굿즈샵을 묶어서 도는 코스가 SNS에서 공유된다고 해요.","tags":["오타쿠","키링"],"search":"용산 오타쿠 투어","source":"https://www.segye.com/newsView/20260827510410","sourceName":"세계일보"}
-  ]
+ "checked": "2026-12-22",
+ "events": [
+  {
+   "id": "hana",
+   "title": "향기로운 꽃은 늠름하게 핀다 팝업",
+   "place": "아이파크몰 3층 도파민 스테이션",
+   "venue": "dopa",
+   "start": "2026-12-02",
+   "end": "2026-12-27",
+   "lat": 37.5304,
+   "lng": 126.9641,
+   "tags": [
+    "팝업",
+    "오타쿠",
+    "키링"
+   ],
+   "note": "사전예약 없이 현장 대기로 운영한대요.",
+   "source": "https://popga.co.kr/content/magazine/651"
+  },
+  {
+   "id": "sanrio",
+   "title": "산리오캐릭터즈 물음표 상점",
+   "place": "아이파크몰 6층 리빙파크",
+   "venue": "ipark",
+   "end": "2026-12-27",
+   "lat": 37.5298,
+   "lng": 126.9645,
+   "tags": [
+    "팝업",
+    "키링",
+    "쇼핑",
+    "사진"
+   ],
+   "note": "크리스마스 기프트숍이에요. 주말엔 줄이 길 수 있어요.",
+   "source": "https://popga.co.kr/content/magazine/619"
+  },
+  {
+   "id": "52toys",
+   "title": "52TOYS 팝업",
+   "place": "아이파크몰 6층 리빙파크",
+   "venue": "ipark",
+   "end": "2026-12-31",
+   "lat": 37.5298,
+   "lng": 126.9645,
+   "tags": [
+    "팝업",
+    "오타쿠",
+    "키링"
+   ],
+   "note": "피규어와 랜덤 토이 구경.",
+   "mins": 40,
+   "source": "https://popply.co.kr/popup/6273"
+  },
+  {
+   "id": "slam",
+   "title": "슬램덩크 디 오리진",
+   "place": "아이파크몰 6층 팝콘D스퀘어 대원뮤지엄",
+   "venue": "ipark",
+   "start": "2026-12-11",
+   "end": "2027-01-10",
+   "lat": 37.5301,
+   "lng": 126.9643,
+   "tags": [
+    "전시",
+    "오타쿠"
+   ],
+   "note": "입장료와 예약은 가기 전에 확인해요.",
+   "mins": 80,
+   "source": "https://www.ftimes.kr/news/articleView.html?idxno=41350"
+  },
+  {
+   "id": "marie",
+   "title": "마리 앙투아네트 스타일",
+   "place": "국립중앙박물관 특별전시실2",
+   "venue": "nmk",
+   "start": "2026-12-18",
+   "end": "2027-03-31",
+   "lat": 37.5239,
+   "lng": 126.9803,
+   "tags": [
+    "전시",
+    "사진",
+    "뷰티"
+   ],
+   "note": "옷과 장신구 좋아하면 추천. 예매는 가기 전에 확인해요.",
+   "open": [
+    10,
+    17
+   ],
+   "mins": 90,
+   "source": "https://news.jkn.co.kr/post/1173405"
+  },
+  {
+   "id": "modern",
+   "title": "모던 아트의 탄생",
+   "place": "국립중앙박물관 특별전시실1",
+   "venue": "nmk",
+   "start": "2026-11-27",
+   "end": "2027-04-18",
+   "lat": 37.5239,
+   "lng": 126.9803,
+   "tags": [
+    "전시"
+   ],
+   "note": "쿤스트하우스 취리히 소장품 85점.",
+   "open": [
+    10,
+    17
+   ],
+   "mins": 90,
+   "source": "https://www.vegannews.co.kr/news/article.html?no=409322"
+  },
+  {
+   "id": "dunhuang",
+   "title": "천년의 봉인을 열다",
+   "place": "국립중앙박물관",
+   "venue": "nmk",
+   "start": "2026-10-23",
+   "end": "2027-01-24",
+   "lat": 37.5239,
+   "lng": 126.9803,
+   "tags": [
+    "전시",
+    "책"
+   ],
+   "note": "돈황에서 나온 불교 사경 전시.",
+   "open": [
+    10,
+    17
+   ],
+   "mins": 60,
+   "source": "https://www.museum.go.kr/MUSEUM/main/index.do"
+  },
+  {
+   "id": "verish",
+   "title": "베리시 X 헬로키티",
+   "place": "베리시 성수 (연무장길 36)",
+   "end": "2026-12-31",
+   "lat": 37.5425,
+   "lng": 127.0535,
+   "tags": [
+    "팝업",
+    "쇼핑",
+    "키링"
+   ],
+   "note": "",
+   "source": "https://blog.yeoshin.co.kr/blog/%EC%84%B1%EC%88%98-%ED%8C%9D%EC%97%85/"
+  },
+  {
+   "id": "slara",
+   "title": "슬라라 슬라임 붕어빵 포차",
+   "place": "연무장길 27",
+   "end": "2026-12-31",
+   "lat": 37.5427,
+   "lng": 127.053,
+   "tags": [
+    "팝업",
+    "키링"
+   ],
+   "note": "말랑한 슬라임 구경.",
+   "mins": 40,
+   "source": "https://blog.yeoshin.co.kr/blog/%EC%84%B1%EC%88%98-%ED%8C%9D%EC%97%85/"
+  },
+  {
+   "id": "disney",
+   "title": "디즈니 스타라이트 빌리지",
+   "place": "에스팩토리 D동 (연무장15길 11)",
+   "start": "2026-12-07",
+   "end": "2027-01-31",
+   "lat": 37.5418,
+   "lng": 127.059,
+   "tags": [
+    "팝업",
+    "사진",
+    "키링",
+    "오타쿠"
+   ],
+   "note": "예약이 필요한지 가기 전에 확인해요.",
+   "source": "https://blog.yeoshin.co.kr/blog/%EC%84%B1%EC%88%98-%ED%8C%9D%EC%97%85/"
+  },
+  {
+   "id": "stranger",
+   "title": "기묘한 이야기 10주년 팝업",
+   "place": "렉트 커먼즈 성수 (연무장5길 9-13)",
+   "start": "2026-12-04",
+   "end": "2027-02-01",
+   "lat": 37.5434,
+   "lng": 127.0525,
+   "tags": [
+    "팝업",
+    "영화",
+    "오타쿠"
+   ],
+   "note": "",
+   "source": "https://blog.yeoshin.co.kr/blog/%EC%84%B1%EC%88%98-%ED%8C%9D%EC%97%85/"
+  },
+  {
+   "id": "oyawards",
+   "title": "올리브영 어워즈 팝업",
+   "place": "올리브영N 성수",
+   "end": "2026-12-28",
+   "lat": 37.544,
+   "lng": 127.0542,
+   "tags": [
+    "팝업",
+    "뷰티"
+   ],
+   "note": "올해 많이 팔린 화장품 구경.",
+   "source": "https://blog.yeoshin.co.kr/blog/%EC%84%B1%EC%88%98-%ED%8C%9D%EC%97%85/"
+  },
+  {
+   "id": "cider",
+   "title": "샵사이다 드림 홀리데이 클로젯",
+   "place": "더현대 서울 5층 에픽서울",
+   "venue": "hyundai",
+   "start": "2026-12-17",
+   "end": "2026-12-31",
+   "lat": 37.5259,
+   "lng": 126.9284,
+   "tags": [
+    "팝업",
+    "쇼핑",
+    "사진"
+   ],
+   "note": "",
+   "source": "https://www.pap-magazine.com/article/cider-dream-holiday-closet-popup-the-hyundai-seoul"
+  },
+  {
+   "id": "ganadi",
+   "title": "가나디 우체국",
+   "place": "더현대 서울 지하 1층",
+   "venue": "hyundai",
+   "start": "2026-12-15",
+   "end": "2026-12-31",
+   "lat": 37.5259,
+   "lng": 126.9284,
+   "tags": [
+    "팝업",
+    "키링",
+    "오타쿠"
+   ],
+   "note": "",
+   "mins": 40,
+   "source": "https://www.ftimes.kr/news/articleView.html?idxno=41351"
+  },
+  {
+   "id": "chiikawa",
+   "title": "치이카와 클리닉",
+   "place": "더현대 서울 5층 웨이브서울",
+   "venue": "hyundai",
+   "start": "2026-11-27",
+   "end": "2027-01-10",
+   "lat": 37.5259,
+   "lng": 126.9284,
+   "tags": [
+    "팝업",
+    "오타쿠",
+    "키링"
+   ],
+   "note": "사전예약제예요. 예약부터 확인해요.",
+   "source": "https://unayaha.com/events/kr-2026-11-chiikawa-clinic-thehyundai/"
+  },
+  {
+   "id": "hvillage",
+   "title": "더현대 크리스마스 빌리지",
+   "place": "더현대 서울 5층 사운즈포레스트",
+   "venue": "hyundai",
+   "end": "2026-12-31",
+   "lat": 37.5259,
+   "lng": 126.9284,
+   "tags": [
+    "사진",
+    "팝업"
+   ],
+   "note": "",
+   "mins": 40,
+   "source": "https://www.ftimes.kr/news/articleView.html?idxno=41351"
+  },
+  {
+   "id": "jujutsu",
+   "title": "주술회전 사멸회유 팝업",
+   "place": "AK플라자 홍대 4층",
+   "start": "2026-12-05",
+   "end": "2026-12-27",
+   "lat": 37.5572,
+   "lng": 126.9267,
+   "tags": [
+    "팝업",
+    "오타쿠",
+    "키링"
+   ],
+   "note": "",
+   "source": "https://popga.co.kr/content/magazine/610"
+  },
+  {
+   "id": "sugar",
+   "title": "슈가슈가룬 팝업",
+   "place": "AK플라자 홍대 4층",
+   "start": "2026-12-29",
+   "end": "2027-01-26",
+   "lat": 37.5572,
+   "lng": 126.9267,
+   "tags": [
+    "팝업",
+    "오타쿠",
+    "키링"
+   ],
+   "note": "",
+   "source": "https://popga.co.kr/content/magazine/610"
+  },
+  {
+   "id": "duo",
+   "title": "듀오링고 팝업 듀오마트 서울",
+   "place": "롯데월드몰 지하 1층",
+   "venue": "lotte",
+   "start": "2026-12-21",
+   "end": "2026-12-30",
+   "lat": 37.5135,
+   "lng": 127.104,
+   "tags": [
+    "팝업",
+    "키링",
+    "사진"
+   ],
+   "note": "사전예약이 필요하다는 안내가 있어요.",
+   "source": "https://www.segye.com/newsView/20261221514636"
+  },
+  {
+   "id": "toptoy",
+   "title": "TOP TOY 팝업",
+   "place": "롯데월드몰 1층 아트리움",
+   "venue": "lotte",
+   "start": "2026-12-18",
+   "end": "2027-01-03",
+   "lat": 37.5135,
+   "lng": 127.104,
+   "tags": [
+    "팝업",
+    "오타쿠",
+    "키링"
+   ],
+   "note": "",
+   "source": "https://www.thewklyn.com/schedule/?bmode=view&idx=177091460"
+  },
+  {
+   "id": "artshow",
+   "title": "2026 서울아트쇼",
+   "place": "코엑스",
+   "start": "2026-12-23",
+   "end": "2026-12-27",
+   "lat": 37.5118,
+   "lng": 127.0592,
+   "tags": [
+    "전시"
+   ],
+   "note": "입장료는 가기 전에 확인해요.",
+   "mins": 90,
+   "open": [
+    10,
+    18
+   ],
+   "source": "https://www.coex.co.kr/event/full-schedules/"
+  },
+  {
+   "id": "eyes",
+   "title": "강남아이즈 미디어 윈터페스타",
+   "place": "코엑스 K-POP 광장",
+   "start": "2026-12-03",
+   "end": "2026-12-27",
+   "lat": 37.5113,
+   "lng": 127.06,
+   "tags": [
+    "사진",
+    "산책"
+   ],
+   "note": "",
+   "mins": 30,
+   "indoor": false,
+   "source": "https://www.coex.co.kr/event/full-schedules/"
+  },
+  {
+   "id": "type",
+   "title": "읽기의 기술: 종이에서 픽셀로",
+   "place": "국립현대미술관 서울",
+   "venue": "mmca",
+   "start": "2026-11-27",
+   "end": "2027-04-11",
+   "lat": 37.5786,
+   "lng": 126.98,
+   "tags": [
+    "전시",
+    "책"
+   ],
+   "note": "글자와 책 디자인 좋아하면 추천.",
+   "open": [
+    10,
+    17
+   ],
+   "mins": 80,
+   "source": "https://www.mmca.go.kr/exhibitions/progressList.do"
+  },
+  {
+   "id": "paris",
+   "title": "파리의 이방인",
+   "place": "국립현대미술관 덕수궁",
+   "start": "2026-12-17",
+   "end": "2027-05-09",
+   "lat": 37.566,
+   "lng": 126.974,
+   "tags": [
+    "전시"
+   ],
+   "note": "한·불 수교 140주년 기념 전시.",
+   "open": [
+    10,
+    17
+   ],
+   "mins": 80,
+   "closed": [
+    1
+   ],
+   "source": "https://www.mmca.go.kr/exhibitions/progressList.do"
+  },
+  {
+   "id": "lantern",
+   "title": "2026 서울빛초롱축제",
+   "place": "청계천 (청계광장에서 삼일교까지)",
+   "start": "2026-12-11",
+   "end": "2027-01-31",
+   "lat": 37.569,
+   "lng": 126.98,
+   "tags": [
+    "산책",
+    "사진"
+   ],
+   "note": "저녁 6시부터 밤 11시까지, 무료.",
+   "open": [
+    18,
+    23
+   ],
+   "mins": 50,
+   "indoor": false,
+   "source": "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=bcd79254-697d-47f5-a408-e022f0e9f7fd"
+  },
+  {
+   "id": "ddplight",
+   "title": "서울라이트 DDP 겨울",
+   "place": "동대문디자인플라자",
+   "start": "2026-12-17",
+   "end": "2026-12-31",
+   "lat": 37.5665,
+   "lng": 127.0092,
+   "tags": [
+    "사진",
+    "산책"
+   ],
+   "note": "저녁 6시부터 건물 벽에 빛 그림이 나와요.",
+   "open": [
+    18,
+    22
+   ],
+   "mins": 40,
+   "indoor": false,
+   "source": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160365&menuNo=200009"
+  }
+ ],
+ "buzz": [
+  {
+   "title": "다이소 뷰티 품절템 찾기",
+   "text": "PDRN 토너, 정샘물 라인처럼 입고되자마자 빠진다는 제품들이 자주 언급돼요. 블로그와 커뮤니티 글 기준이라 공식 순위는 아니에요.",
+   "tags": [
+    "뷰티",
+    "쇼핑"
+   ],
+   "search": "다이소 화장품 추천템",
+   "source": "https://www.hankyung.com/article/2026120511707",
+   "sourceName": "한국경제"
+  },
+  {
+   "title": "용산 덕질 투어",
+   "text": "아이파크몰과 용산역 주변 개인 굿즈샵을 묶어서 도는 코스가 SNS에서 공유된다고 해요.",
+   "tags": [
+    "오타쿠",
+    "키링"
+   ],
+   "search": "용산 오타쿠 투어",
+   "source": "https://www.segye.com/newsView/20260827510410",
+   "sourceName": "세계일보",
+   "area": "yongsan"
+  }
+ ]
 }

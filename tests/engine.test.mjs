@@ -31,7 +31,17 @@ test('별점이 추천을 바꾼다', () => {
   const v = { x: { name: '어떤 미술관', stars: 5, tags: ['전시'] } }, top = E.recommend({ profile: {}, visits: v }, 3);
   assert.ok(top.every(x => x.p.tags.includes('전시')));
 });
-test('데이터 짝이 맞다', () => { for (const c of globalThis.COURSES) { const x = E.presetCourse(c, '2026-12-22'); assert.equal(x.stops.length, 4); } for (const e of ev) assert.ok(E.byId(e.venue)); });
+test('데이터 짝이 맞다', () => {
+  for (const e of ev) { if (e.venue) assert.ok(E.byId(e.venue), e.id); assert.ok(e.tags.every(t => globalThis.TAGS.includes(t)), e.id); assert.match(e.source, /^https:/); }
+  const ids = [...globalThis.PLACES, ...globalThis.EATS].map(p => p.id); assert.equal(new Set(ids).size, ids.length);
+  for (const p of globalThis.PLACES) { assert.ok(globalThis.AREAS.some(a => a.id === p.area), p.id); assert.ok(p.tags.every(t => globalThis.TAGS.includes(t)), p.id); }
+  assert.equal(new Set(globalThis.AREAS.map(a => a.gu)).size, 25);
+});
+test('다르게 짜면 정말 달라지고 서울 여러 동네가 나온다', () => {
+  const areas = new Set(); let avoid = [], avoidAreas = [], same = 0, all = 0;
+  for (let seed = 1; seed < 40; seed++) { const c = E.buildCourse({ ...base, events: [], seed, avoid, avoidAreas }); const ids = c.stops.map(s => s.id).filter(Boolean); same += ids.filter(i => avoid.slice(-8).includes(i)).length; all += ids.length; avoid = [...avoid, ...ids].slice(-24); avoidAreas = [...avoidAreas, c.area].slice(-4); areas.add(c.area); }
+  assert.ok(same / all < .15, `겹침 ${same}/${all}`); assert.ok(areas.size >= 8, [...areas].join());
+});
 test('근처만은 가깝게, 멀리는 다른 동네까지', () => {
   for (let seed = 1; seed < 40; seed++) {
     const n = E.buildCourse({ ...base, seed, range: 'near', area: 'yongsan' }), A = globalThis.AREAS[0]; assert.ok(n.stops.every(s => E.km(s, A) < 3));
@@ -41,7 +51,7 @@ test('근처만은 가깝게, 멀리는 다른 동네까지', () => {
 });
 test('딴거를 눌러도 앞뒤 시간이 안 겹친다', () => {
   let n = 0;
-  for (let seed = 1; seed < 60; seed++) { const c = E.buildCourse({ ...base, seed, range: 'mid' }); c.stops.forEach((s, i) => { if (s.flex !== 'meal') return; assert.ok(s.eat, s.name); for (const e of E.eatsNear('meal', c.stops[i - 1] || s, base, s.at)) { const x = E.swap(c, i, e); if (!x) continue; n++; let t = 0; for (const q of x.stops) { assert.ok(q.at >= t + (t ? q.move : 0) && q.end > q.at); t = q.end; } } }); }
+  for (let seed = 1; seed < 60; seed++) { const c = E.buildCourse({ ...base, seed, range: 'mid' }); c.stops.forEach((s, i) => { if (s.flex !== 'meal') return; for (const e of E.eatsNear('meal', c.stops[i - 1] || s, base, s.at)) { const x = E.swap(c, i, e); if (!x) continue; n++; let t = 0; for (const q of x.stops) { assert.ok(q.at >= t + (t ? q.move : 0) && q.end > q.at); t = q.end; } } }); }
   assert.ok(n > 50);
 });
 test('재개발 구역은 추천하지 않는다', () => {
@@ -53,4 +63,8 @@ test('멀리 가는 문장', () => {
   let r = E.parse('용산에서 코엑스까지 놀 코스 짜줘'); assert.equal(r.range, 'far'); assert.equal(r.dest, 'coex');
   r = E.parse('이태원에서 성수까지 하루종일'); assert.deepEqual([r.area, r.dest, r.range], ['itaewon', 'seongsu', 'far']);
   assert.equal(E.parse('가까운 데서 놀 거리').range, 'near');
+});
+test('행사로 코스 짜면 그 행사가 꼭 들어간다', () => {
+  for (const e of ev) { const a = E.areaOf(e), op = e.open || [11, 20], end = Math.max(1140, Math.min(op[1], op[0] + 3) * 60); let d = e.start > '2026-12-22' ? e.start : '2026-12-22'; while ((e.closed || []).includes(E.parseDate(d).getDay())) { const n = E.parseDate(d); n.setDate(n.getDate() + 1); d = E.ymd(n); }
+    for (let seed = 1; seed < 6; seed++) assert.ok(E.buildCourse({ ...base, date: d, seed: seed * 991, start: Math.max(720, end - 420), end, range: 'near', areaObj: { ...a, lat: e.lat, lng: e.lng }, must: 'e:' + e.id }).stops.some(s => s.id === 'e:' + e.id), e.id + seed); }
 });
