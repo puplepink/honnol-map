@@ -114,25 +114,35 @@
         overs.forEach(o => o.ov.setMap(null)); line?.setMap(null);
         overs = list.map(p => { const d = document.createElement('div'); d.className = 'pin' + (p.small ? ' small' : ''); d.style.position = 'relative'; d.innerHTML = pinHTML(p); const ov = new M.CustomOverlay({ position: LL(p), content: d, xAnchor: 0, yAnchor: 0, clickable: true }); ov.setMap(map); return { p, d, ov }; });
         if (path?.length > 1) { line = new M.Polyline({ path: path.map(LL), strokeWeight: 5, strokeColor: '#e8354a', strokeStyle: 'shortdot' }); line.setMap(map); }
+        tidy();
       },
-      focus(id) { for (const o of overs) { const on = o.p.id === id; o.d.classList.toggle('on', on); o.ov.setZIndex(on ? 5 : 1); if (on) { if (map.getLevel() > 4) map.setLevel(4); map.panTo(LL(o.p)); } } },
-      fit(list) { want = list; if (!list.length || el.clientHeight < 50) return; const b = new M.LatLngBounds(); list.forEach(p => b.extend(LL(p))); map.setBounds(b, 90, 50, 80, 50); },
+      focus(id) { for (const o of overs) { const on = o.p.id === id; o.d.classList.toggle('on', on); o.ov.setZIndex(on ? 5 : 1); if (on) { if (map.getLevel() > 4) map.setLevel(4); map.panTo(LL(o.p)); } } tidy(); },
+      fit(list) { want = list; if (!list.length || el.clientHeight < 50) return; const b = new M.LatLngBounds(); list.forEach(p => b.extend(LL(p))); el.clientHeight < 420 ? map.setBounds(b, 70, 20, 40, 20) : map.setBounds(b, 90, 50, 80, 50); },
       zoom: f => map.setLevel(map.getLevel() + (f > 1 ? -1 : 1)),
       destroy() { ro.disconnect(); el.onclick = null; el.innerHTML = ''; },
       center: () => { const c = map.getCenter(); return { lat: c.getLat(), lng: c.getLng() }; },
     };
+    // 이름표가 겹치면 중요한 것만 남겨요
+    let tidyJob; const tidy = () => { cancelAnimationFrame(tidyJob); tidyJob = requestAnimationFrame(() => {
+      const boxes = [], rank = o => (o.d.classList.contains('on') ? 0 : o.p.num ? 1 : o.p.small ? 3 : 2);
+      overs.forEach(o => o.d.classList.remove('nolabel'));
+      const all = overs.map(o => ({ o, r: o.d.querySelector('span').getBoundingClientRect() })).sort((a, b) => rank(a.o) - rank(b.o));
+      for (const { r } of all) if (!r.width) return;
+      for (const { o, r } of all) { const hit = boxes.some(c => r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top); o.d.classList.toggle('nolabel', hit); if (!hit) boxes.push(r); }
+    }); };
+    M.event.addListener(map, 'idle', tidy);
     let was = el.clientHeight; const ro = new ResizeObserver(() => { map.relayout(); if (was < 50 && want) api.fit(want); was = el.clientHeight; }); ro.observe(el);
     return api;
   }
   // 카카오맵 가게 검색. {code:'CE7'} 또는 {q:'이태원 카페'}
-  function kakaoSearch({ code, q }, center, radius = 1200) {
+  function kakaoSearch({ code, q }, center, radius = 1200, onPart) {
     const M = root.kakao.maps, ps = new M.services.Places();
     return new Promise((ok, no) => {
-      const all = []; let pages = 0;
+      const all = [], row = d => ({ id: 'k:' + d.id, name: d.place_name, lat: +d.y, lng: +d.x, addr: d.road_address_name || d.address_name, sub: d.category_name.split(' > ').pop(), url: d.place_url.replace(/^http:/, 'https:'), kakao: true, small: 1 }); let pages = 0;
       const cb = (data, st, pg) => {
-        if (st === M.services.Status.OK) { all.push(...data); if (++pages < 3 && pg?.hasNextPage) return pg.nextPage(); }
+        if (st === M.services.Status.OK) { all.push(...data); if (++pages < 3 && pg?.hasNextPage) { onPart?.(all.map(row)); return pg.nextPage(); } }
         else if (st !== M.services.Status.ZERO_RESULT && !all.length) return no(new Error('search'));
-        ok(all.map(d => ({ id: 'k:' + d.id, name: d.place_name, lat: +d.y, lng: +d.x, addr: d.road_address_name || d.address_name, sub: d.category_name.split(' > ').pop(), url: d.place_url.replace(/^http:/, 'https:'), kakao: true, small: 1 })));
+        ok(all.map(row));
       };
       const o = center ? { location: new M.LatLng(center.lat, center.lng), radius, sort: M.services.SortBy.ACCURACY } : {};
       code ? ps.categorySearch(code, cb, o) : ps.keywordSearch(q, cb, o);

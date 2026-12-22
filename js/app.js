@@ -100,7 +100,7 @@
     map() {
       if (found) {
         listed = found.list;
-        return `<h2>${esc(found.text)}</h2><p class="sub">${found.list.length ? `${found.list.length}곳을 찾았어요.` : '딱 맞는 곳이 아직 목록에 없어요. 카카오맵에서 찾아볼까요?'}</p>
+        return `<h2>${esc(found.text)}</h2><p class="sub">${found.list.length ? `${found.list.length}곳을 찾았어요.${found.more ? ' 더 불러오는 중이에요.' : ''}` : '딱 맞는 곳이 아직 목록에 없어요. 카카오맵에서 찾아볼까요?'}</p>
           <div class="row mts">${`<a class="btn" href="${kmap(E.parse(found.text).area || /서울|용산/.test(found.text) ? found.text : baseName() + ' ' + found.text)}" target="_blank" rel="noopener">카카오맵에서 더 보기</a>`}${found.again ? `<button class="btn" data-here="${found.again}">지금 보이는 곳에서 다시 찾기</button>` : ''}<button class="btn" data-act="clear">검색 지우기</button></div>${found.list.map(p => card(p)).join('')}`;
       }
       if (cat) {
@@ -241,15 +241,24 @@
     cat = cat === k && !stay ? null : k; found = null; detail = null; fitNext = !stay;
     if (tab !== 'map') go('map'); else render();
     if (cat && kakaoOn) try {
-      const mine = cat, list = await HMap.kakaoSearch(CATS[k].kakao, map.center()); if (cat !== mine) return;
-      found = { text: CATS[k].name, again: k, list: [...PLACES.filter(p => p.cat === k && !E.blocked(p)), ...list.map(p => ({ ...p, cat: k }))] }; listed = found.list; if (!stay) fitNext = true; render();
+      const mine = cat, mid = map.center(), flat = x => x.replace(/\s/g, '').slice(0, 3);
+      const own = [...EATS, ...PLACES].filter(p => p.cat === k && !E.blocked(p));
+      let first = true;
+      const show = (list, more) => {
+        if (cat !== mine || tab !== 'map' || detail) return;
+        const fresh = list.filter(p => !own.some(o => flat(o.name) === flat(p.name) && E.km(o, p) < .3)).map(p => ({ ...p, cat: k }));
+        found = { text: CATS[k].name, again: k, more, list: [...own.filter(p => E.km(p, mid) < 3.5), ...fresh].sort((a, b) => E.km(a, mid) - E.km(b, mid)) };
+        if (first && !stay) fitNext = true; render(first); first = false;
+      };
+      toast('카카오맵에서 가게를 불러오고 있어요');
+      show(await HMap.kakaoSearch(CATS[k].kakao, mid, 1200, l => show(l, true)), false);
     } catch { toast('카카오 검색이 잠깐 안 돼요'); }
   }
 
   /* ── 창 ── */
   let lastFocus;
   function modal(html) { lastFocus ||= document.activeElement; const m = $('#modal'); m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false; m.querySelector('input,select,.btn')?.focus({ preventScroll: true }); return m.firstChild; }
-  function close() { $('#modal').hidden = true; $('#modal').innerHTML = ''; lastFocus?.isConnected && lastFocus.focus(); lastFocus = null; }
+  function close() { $('#modal').hidden = true; $('#modal').innerHTML = ''; detail = null; lastFocus?.isConnected && lastFocus.focus(); lastFocus = null; }
   const X = '<button class="x" data-act="close" aria-label="닫기">×</button>';
   const lookup = id => E.byId(id) || found?.list.find(p => p.id === id) || Object.values(pool).flat().find(p => p.id === id) || course?.stops.find(p => p.id === id) || (S.visits[id] && { id, ...S.visits[id], desc: '내가 직접 추가한 곳' });
   function openPlace(id) {
