@@ -1,0 +1,16 @@
+{
+  "checked": "2026-12-22",
+  "events": [
+    {"id":"hana","title":"향기로운 꽃은 늠름하게 핀다 팝업","place":"아이파크몰 3층 도파민 스테이션","venue":"dopa","start":"2026-12-02","end":"2026-12-27","lat":37.5304,"lng":126.9641,"tags":["팝업","오타쿠","키링"],"note":"사전예약 없이 현장 대기로 운영한대요.","source":"https://popga.co.kr/content/magazine/651"},
+    {"id":"sanrio","title":"산리오캐릭터즈 물음표 상점","place":"아이파크몰 6층 리빙파크","venue":"ipark","end":"2026-12-27","lat":37.5298,"lng":126.9645,"tags":["팝업","키링","쇼핑","사진"],"note":"크리스마스 기프트숍이에요. 주말엔 줄이 길 수 있어요.","source":"https://popga.co.kr/content/magazine/619"},
+    {"id":"52toys","title":"52TOYS 팝업","place":"아이파크몰 6층 리빙파크","venue":"ipark","end":"2026-12-31","lat":37.5298,"lng":126.9645,"tags":["팝업","오타쿠","키링"],"note":"피규어와 랜덤 토이 구경.","mins":40,"source":"https://popply.co.kr/popup/6273"},
+    {"id":"slam","title":"슬램덩크 디 오리진","place":"아이파크몰 6층 팝콘D스퀘어 대원뮤지엄","venue":"ipark","start":"2026-12-11","end":"2027-01-10","lat":37.5301,"lng":126.9643,"tags":["전시","오타쿠"],"note":"입장료와 예약은 가기 전에 확인해요.","mins":80,"source":"https://www.ftimes.kr/news/articleView.html?idxno=41350"},
+    {"id":"marie","title":"마리 앙투아네트 스타일","place":"국립중앙박물관 특별전시실2","venue":"nmk","start":"2026-12-18","end":"2027-03-31","lat":37.5239,"lng":126.9803,"tags":["전시","사진","뷰티"],"note":"옷과 장신구 좋아하면 추천. 예매는 가기 전에 확인해요.","open":[10,17],"mins":90,"source":"https://news.jkn.co.kr/post/1173405"},
+    {"id":"modern","title":"모던 아트의 탄생","place":"국립중앙박물관 특별전시실1","venue":"nmk","start":"2026-11-27","end":"2027-04-18","lat":37.5239,"lng":126.9803,"tags":["전시"],"note":"쿤스트하우스 취리히 소장품 85점.","open":[10,17],"mins":90,"source":"https://www.vegannews.co.kr/news/article.html?no=409322"},
+    {"id":"dunhuang","title":"천년의 봉인을 열다","place":"국립중앙박물관","venue":"nmk","start":"2026-10-23","end":"2027-01-24","lat":37.5239,"lng":126.9803,"tags":["전시","책"],"note":"돈황에서 나온 불교 사경 전시.","open":[10,17],"mins":60,"source":"https://www.museum.go.kr/MUSEUM/main/index.do"}
+  ],
+  "buzz": [
+    {"title":"다이소 뷰티 품절템 찾기","text":"PDRN 토너, 정샘물 라인처럼 입고되자마자 빠진다는 제품들이 자주 언급돼요. 블로그와 커뮤니티 글 기준이라 공식 순위는 아니에요.","tags":["뷰티","쇼핑"],"search":"다이소 화장품 추천템","source":"https://www.hankyung.com/article/2026120511707","sourceName":"한국경제"},
+    {"title":"용산 덕질 투어","text":"아이파크몰과 용산역 주변 개인 굿즈샵을 묶어서 도는 코스가 SNS에서 공유된다고 해요.","tags":["오타쿠","키링"],"search":"용산 오타쿠 투어","source":"https://www.segye.com/newsView/20260827510410","sourceName":"세계일보"}
+  ]
+}

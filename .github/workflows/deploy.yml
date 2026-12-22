@@ -1,0 +1,31 @@
+# 파일을 올릴 때마다, 그리고 매일 아침 6시 17분쯤 자동으로 사이트를 새로 올려요.
+name: 혼놀지도 올리기
+on:
+  push: { branches: [main] }
+  schedule: [{ cron: '17 21 * * *' }]
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: false }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 코드 점검
+        run: node --test tests/*.mjs
+      - name: 행사와 입소문 새로 받기
+        env:
+          SEOUL_API_KEY: ${{ secrets.SEOUL_API_KEY }}
+          NAVER_KEY_ID: ${{ secrets.NAVER_KEY_ID }}
+          NAVER_KEY: ${{ secrets.NAVER_KEY }}
+        run: node scripts/update-data.mjs
+      - name: 사이트 파일 모으기
+        run: mkdir _site && cp -r index.html css js data _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: d
+        uses: actions/deploy-pages@v4
